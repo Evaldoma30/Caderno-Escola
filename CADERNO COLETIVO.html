@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caderno Coletivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalkboard:#1E3D2F;
+    --chalkboard-2:#173024;
+    --chalk:#F7F3E8;
+    --paper:#FCFAF3;
+    --pencil:#262321;
+    --pencil-soft:#5B554C;
+    --pen-red:#B5423E;
+    --stamp-blue:#2F5C8A;
+    --stamp-green:#3E7A4F;
+    --kraft:#CDA86A;
+    --rule-line:#DCD3B8;
+    --shadow: 0 6px 20px rgba(30,61,47,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--pencil);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .app{max-width:1100px;margin:0 auto;padding:0 20px 60px;}
+
+  /* ---------- Header / spine ---------- */
+  .masthead{
+    background:var(--chalkboard);
+    color:var(--chalk);
+    margin:0 -20px 0;
+    padding:34px 32px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .masthead::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0;
+    height:6px;
+    background:repeating-linear-gradient(90deg, var(--kraft) 0 22px, transparent 22px 30px);
+    opacity:.85;
+  }
+  .masthead h1{
+    font-family:'Kalam',cursive;
+    font-weight:700;
+    font-size:2.6rem;
+    margin:0 0 4px;
+    letter-spacing:.5px;
+  }
+  .masthead p{
+    margin:0;
+    max-width:560px;
+    font-size:.95rem;
+    color:#D9E7DD;
+    line-height:1.5;
+  }
+  .masthead .badge{
+    position:absolute; top:28px; right:32px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.68rem;
+    letter-spacing:.08em;
+    color:var(--chalkboard);
+    background:var(--kraft);
+    padding:5px 10px;
+    border-radius:3px;
+    transform:rotate(3deg);
+  }
+
+  /* ---------- Binder tabs (ano) ---------- */
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  .tab{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.78rem;
+    font-weight:600;
+    letter-spacing:.03em;
+    padding:9px 14px 8px;
+    background:#284F3D;
+    color:#C9DAD0;
+    border:none;
+    border-radius:6px 6px 0 0;
+    cursor:pointer;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .tab:hover{transform:translateY(-2px);}
+  .tab.active{
+    background:var(--paper);
+    color:var(--chalkboard);
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    background:var(--paper);
+    border-bottom:2px solid var(--rule-line);
+    padding:16px 0 18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+  }
+  .stamps{display:flex; gap:10px; flex-wrap:wrap;}
+  .stamp{
+    font-family:'Kalam',cursive;
+    font-weight:700;
+    font-size:.95rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:7px 16px;
+    border:2.5px dashed currentColor;
+    border-radius:8px;
+    background:transparent;
+    cursor:pointer;
+    transform:rotate(-2deg);
+    transition:transform .15s ease, background .15s ease, color .15s ease;
+  }
+  .stamp:nth-child(2){transform:rotate(1.5deg);}
+  .stamp:nth-child(3){transform:rotate(-1deg);}
+  .stamp.resumo{color:var(--stamp-blue);}
+  .stamp.teste{color:var(--stamp-green);}
+  .stamp.prova{color:var(--pen-red);}
+  .stamp.active{background:currentColor; color:var(--paper)!important;}
+  .stamp.all{color:var(--pencil-soft);}
+
+  .search-row{display:flex; gap:10px; margin-left:auto; flex-wrap:wrap;}
+  select, input[type=text], textarea{
+    font-family:'Inter',sans-serif;
+    border:1.5px solid var(--rule-line);
+    background:#fff;
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:.88rem;
+    color:var(--pencil);
+  }
+  select:focus, input:focus, textarea:focus{
+    outline:2px solid var(--stamp-blue);
+    outline-offset:1px;
+  }
+
+  .prof-toggle{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem;
+    letter-spacing:.05em;
+    background:none;
+    border:1.5px solid var(--pencil);
+    color:var(--pencil);
+    border-radius:20px;
+    padding:7px 14px;
+    cursor:pointer;
+  }
+  .prof-toggle.active{background:var(--pencil); color:var(--paper);}
+
+  /* ---------- Content grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
+    gap:16px;
+    padding:24px 0;
+    min-height:200px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--rule-line);
+    border-radius:10px;
+    padding:16px 16px 14px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    display:flex; flex-direction:column; gap:8px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 10px 26 rgba(30,61,47,0.18);}
+  .card .tags{display:flex; gap:6px; flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.66rem;
+    letter-spacing:.04em;
+    padding:3px 8px;
+    border-radius:20px;
+    background:var(--chalk);
+    color:var(--chalkboard);
+  }
+  .pill.tipo-resumo{background:#E4EEF6; color:var(--stamp-blue);}
+  .pill.tipo-teste{background:#E6F1E8; color:var(--stamp-green);}
+  .pill.tipo-prova{background:#F6E6E5; color:var(--pen-red);}
+  .card h3{font-family:'Kalam',cursive; font-size:1.2rem; margin:0; color:var(--pencil);}
+  .card .meta{font-size:.75rem; color:var(--pencil-soft); display: flex; justify-content: space-between;}
+
+  .empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:50px 20px;
+    color:var(--pencil-soft);
+  }
+  .empty strong{display:block; font-family:'Kalam',cursive; font-size:1.3rem; color:var(--pencil); margin-bottom:6px;}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{
+    position:fixed; inset:0; background:rgba(20,30,24,.55);
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:40px 16px; overflow:auto; z-index:50;
+  }
+  .modal{
+    background:var(--paper); border-radius:12px; max-width:680px; width:100%;
+    padding:26px 28px 28px; box-shadow:0 20px 50px rgba(0,0,0,.3);
+    position: relative;
+  }
+  .modal h2{font-family:'Kalam',cursive; margin:4px 0 10px; font-size:1.5rem;}
+  .modal .tags{margin-bottom:14px;}
+  .modal .body{white-space:pre-wrap; line-height:1.6; font-size:.95rem;}
+  .modal-close{float:right; background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--pencil-soft);}
+
+  /* ---------- Quiz Elements ---------- */
+  .quiz-option {
+    display: block;
+    background: #fff;
+    border: 1.5px solid var(--rule-line);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.15s ease;
+  }
+  .quiz-option:hover { background: #EAE5D8; transform: translateX(2px); }
+  .quiz-option.correct { background: #E6F1E8 !important; border-color: var(--stamp-green) !important; color: var(--stamp-green) !important; font-weight: 600; }
+  .quiz-option.incorrect { background: #F6E6E5 !important; border-color: var(--pen-red) !important; color: var(--pen-red) !important; }
+  .quiz-feedback {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; background: #fff; border: 1px dashed var(--rule-line); }
+
+  /* ---------- Professor panel ---------- */
+  .panel{
+    background:var(--chalk);
+    border:1px solid var(--rule-line);
+    border-radius:12px;
+    padding:22px 24px;
+    margin:6px 0 30px;
+  }
+  .panel h2{font-family:'Kalam',cursive; margin-top:0;}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;}
+  .form-grid label, .full label{display:block; font-size:.78rem; font-weight:600; margin-bottom:4px; color:var(--pencil-soft);}
+  .full{margin-bottom:12px;}
+  textarea{width:100%; min-height:180px; resize:vertical; font-size:.88rem; line-height:1.5; font-family: monospace;}
+  
+  /* Buttons */
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:.88rem;
+    background:var(--stamp-blue); color:#fff; border:none; border-radius:7px;
+    padding:10px 18px; cursor:pointer;
+  }
+  .btn-danger {
+    background: var(--pen-red);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s;
+  }
+  .btn-danger:hover { background: #94322F; }
+
+  .status{font-size:.8rem; margin-top:8px; color:var(--pencil-soft); display:inline-block; margin-left:10px;}
+  .status.error{color:var(--pen-red);}
+  .status.ok{color:var(--stamp-green);}
+  [hidden]{display:none !important;}
+  footer.note{ text-align:center; font-size:.72rem; color:var(--pencil-soft); padding:18px 0 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="masthead">
+    <span class="badge" id="userBadge">MODO ALUNO</span>
+    <h1>Caderno Coletivo</h1>
+    <p>Resumos, testes e provas focados no ritmo de estudo prático — criados em parceria com os professores. Escolha o ano letivo e pratique.</p>
+    <div class="tabs" id="tabsAno"></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="stamps" id="stampsTipo">
+      <button class="stamp all active" data-tipo="todos">Tudo</button>
+      <button class="stamp resumo" data-tipo="Resumo">Resumo</button>
+      <button class="stamp teste" data-tipo="Teste">Teste</button>
+      <button class="stamp prova" data-tipo="Prova">Prova</button>
+    </div>
+    <div class="search-row">
+      <select id="filtroMateria">
+        <option value="todos">Todas as matérias</option>
+      </select>
+      <input type="text" id="busca" placeholder="Buscar por título...">
+      <button class="prof-toggle" id="btnProfessor">✎ Modo Professor</button>
+    </div>
+  </div>
+
+  <div id="statusCarregando" class="status">Carregando conteúdo...</div>
+  <div class="grid" id="grid"></div>
+
+  <!-- Painel Professor Simplificado e Funcional -->
+  <section class="panel" id="painelProfessor" hidden>
+    <h2>Área do Professor: <span id="nomeProfLogado" style="color: var(--stamp-blue);"></span></h2>
+    <div id="formManual">
+      <div class="form-grid">
+        <div>
+          <label>Ano</label>
+          <select id="mAno"></select>
+        </div>
+        <div>
+          <label>Tipo de Material</label>
+          <select id="mTipo">
+            <option>Resumo</option>
+            <option>Teste</option>
+            <option>Prova</option>
+          </select>
+        </div>
+        <div>
+          <label>Matéria</label>
+          <select id="mMateria"></select>
+        </div>
+        <div>
+          <label>Título do Assunto</label>
+          <input type="text" id="mTitulo" placeholder="Ex: Equações de 1º Grau">
+        </div>
+      </div>
+      <div class="full">
+        <label>Conteúdo (Para Testes/Provas use a estrutura padrão)</label>
+        <textarea id="mConteudo" placeholder="Escreva o resumo aqui..."></textarea>
+        <p class="hint" id="formatHint" style="color: var(--stamp-blue); font-weight:500; white-space: pre-wrap;"></p>
+      </div>
+      <button class="btn" id="btnSalvarManual">Salvar no caderno</button>
+      <button class="btn ghost" id="btnSairProf" style="margin-left: 8px; border-color: var(--pen-red); color: var(--pen-red);">Sair do Modo Professor</button>
+      <span class="status" id="statusManual"></span>
+    </div>
+  </section>
+
+  <!-- Modal Interativo -->
+  <div class="modal-bg" id="modalBg" hidden>
+    <div class="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="tags" id="modalTags"></div>
+      <h2 id="modalTitulo"></h2>
+      <div class="meta" id="modalMeta"></div>
+      <div class="body" id="modalBody" style="margin-top:14px;"></div>
+      
+      <!-- Botão Dinâmico de Exclusão -->
+      <div id="modalActions" style="text-align: right;"></div>
+    </div>
+  </div>
+
+  <footer class="note">Este banco de dados roda localmente no seu navegador. Os dados salvos permanecem salvos neste dispositivo.</footer>
+</div>
+
+<script>
+// ==================== CONFIGURAÇÃO DE SEGURANÇA E SENHAS ====================
+const SENHA_ADM = "adm7ano"; // Senha do Administrador Geral
+
+// Lista de Professores cadastrados e suas senhas individuais
+const PROFESSORES = {
+  "prof.marcos": { nome: "Prof. Marcos (Matemática)", senha: "mat7" },
+  "prof.ana": { nome: "Profª. Ana (Português)", senha: "port7" },
+  "prof.carlos": { nome: "Prof. Carlos (Ciências)", senha: "cien7" },
+  "prof.evaldo": { nome: "Coord. Evaldo", senha: "coord7" } // Seu acesso de controle
+};
+// ============================================================================
+
+const ANOS = ["6º ano","7º ano","8º ano","9º ano","1º EM","2º EM","3º EM"];
+const MATERIAS = ["Português","Matemática","Ciências","História","Geografia","Inglês","Artes","Educação Física","Ensino Religioso","Outra"];
+const STORAGE_KEY = "banco:itens";
+
+const HINT_TESTE = "COMO CADASTRAR UM TESTE (Copie e mude os textos):\n\nPERGUNTA: Qual o resultado de 2+2?\nA) 3\nB) 4\nC) 5\nD) 6\nCORRETA: B\nJUSTIFICATIVA: Somando duas unidades a duas unidades chegamos a 4.";
+const HINT_RESUMO = "COMO CADASTRAR UM RESUMO:\n\nEscreva o texto livremente explicando a matéria em tópicos objetivos.";
+
+let itens = [];
+let filtroAno = ANOS[1]; // Começa direto no 7º ano
+let filtroTipo = "todos";
+
+// Variáveis de Estado do Usuário Logado
+let usuarioLogado = null; // Guarda quem está logado: "ADM" ou o ID do professor
+let nomeExibicaoLogado = ""; // Nome real do professor ou Admin
+
+function el(id){ return document.getElementById(id); }
+
+function populateSelect(select, options){
+  select.innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join("");
+}
+
+function initSelectors(){
+  const tabsWrap = el("tabsAno");
+  tabsWrap.innerHTML = ANOS.map(a => `<button class="tab${a===filtroAno?' active':''}" data-ano="${a}">${a}</button>`).join("");
+  tabsWrap.querySelectorAll(".tab").forEach(btn=>{
+    btn.addEventListener("click", () => {
+      filtroAno = btn.dataset.ano;
+      tabsWrap.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+  });
+
+  const fm = el("filtroMateria");
+  fm.innerHTML += MATERIAS.map(m=>`<option value="${m}">${m}</option>`).join("");
+  fm.addEventListener("change", render);
+
+  el("busca").addEventListener("input", render);
+
+  el("stampsTipo").querySelectorAll(".stamp").forEach(btn=>{
+    btn.addEventListener("click", () => {
+      filtroTipo = btn.dataset.tipo;
+      el("stampsTipo").querySelectorAll(".stamp").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+  });
+
+  populateSelect(el("mAno"), ANOS);
+  populateSelect(el("mMateria"), MATERIAS);
+  el("mAno").value = filtroAno;
+
+  el("mTipo").addEventListener("change", updateHint);
+  updateHint();
+}
+
+function updateHint(){
+  const tipo = el("mTipo").value;
+  el("formatHint").innerText = (tipo === "Resumo") ? HINT_RESUMO : HINT_TESTE;
+}
+
+function tipoClass(tipo){
+  if(tipo==="Resumo") return "tipo-resumo";
+  if(tipo==="Teste") return "tipo-teste";
+  if(tipo==="Prova") return "tipo-prova";
+  return "";
+}
+
+function carregar(){
+  el("statusCarregando").textContent = "Carregando conteúdo...";
+  try{
+    const res = localStorage.getItem(STORAGE_KEY);
+    itens = res ? JSON.parse(res) : [] ;
+  }catch(e){
+    itens = [];
+  }
+  el("statusCarregando").hidden = true;
+  render();
+}
+
+function salvarTudo(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(itens));
+    return true;
+  }catch(e){
+    console.error("Erro ao salvar:", e);
+    return false;
+  }
+}
+
+function render(){
+  const grid = el("grid");
+  const busca = el("busca").value.trim().toLowerCase();
+  const mSel = el("filtroMateria").value;
+
+  let filtrados = itens.filter(it=>{
+    if(filtroAno !== "todos" && it.ano !== filtroAno) return false;
+    if(filtroTipo !== "todos" && it.tipo !== filtroTipo) return false;
+    if(mSel !== "todos" && it.materia !== mSel) return false;
+    if(busca && !it.titulo.toLowerCase().includes(busca)) return false;
+    return true;
+  }).sort((a,b)=> b.criadoEm - a.criadoEm);
+
+  if(filtrados.length === 0){
+    grid.innerHTML = `<div class="empty"><strong>Nada por aqui ainda</strong>Abra o "Modo Professor" para cadastrar os primeiros materiais ou testes do ${filtroAno}.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtrados.map(it => `
+    <div class="card" data-id="${it.id}">
+      <div class="tags">
+        <span class="pill">${it.ano}</span>
+        <span class="pill ${tipoClass(it.tipo)}">${it.tipo}</span>
+      </div>
+      <h3>${escapeHtml(it.titulo)}</h3>
+      <div class="meta">
+        <span>${it.materia}</span>
+        <span style="font-size:0.7rem; color: var(--stamp-blue); font-weight:500;">By: ${escapeHtml(it.autor || "Professor")}</span>
+      </div>
+      <div class="preview">${escapeHtml(it.conteudo).slice(0,110)}${it.conteudo.length>110?"...":""}</div>
+    </div>
+  `).join("");
+
+  grid.querySelectorAll(".card").forEach(card=>{
+    card.addEventListener("click", ()=>{
+      const item = itens.find(i=>i.id === card.dataset.id);
+      abrirModal(item);
+    });
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function abrirModal(item){
+  el("modalTags").innerHTML = `<span class="pill">${item.ano}</span><span class="pill ${tipoClass(item.tipo)}">${item.tipo}</span>`;
+  el("modalTitulo").textContent = item.titulo;
+  el("modalMeta").textContent = `${item.materia} · Autor: ${item.autor || "Professor"}`;
+  
+  const modalBody = el("modalBody");
+  modalBody.innerHTML = "";
+
+  if(item.tipo === "Resumo") {
+    modalBody.textContent = item.conteudo;
+  } else {
+    const texto = item.conteudo;
+    const getMatch = (regex) => {
+      const m = texto.match(regex);
+      return m ? m[1].trim() : "";
+    };
+
+    const pregunta = getMatch(/PERGUNTA:\s*([\s\S]*?)(?=A\)|B\)|C\)|D\)|CORRETA:|$)/i);
+    const a = getMatch(/A\)\s*([\s\S]*?)(?=B\)|C\)|D\)|CORRETA:|$)/i);
+    const b = getMatch(/B\)\s*([\s\S]*?)(?=A\)|C\)|D\)|CORRETA:|$)/i);
+    const c = getMatch(/C\)\s*([\s\S]*?)(?=A\)|B\)|D\)|CORRETA:|$)/i);
+    const d = getMatch(/D\)\s*([\s\S]*?)(?=A\)|B\)|C\)|CORRETA:|$)/i);
+    const correta = getMatch(/CORRETA:\s*([A-D])/i).toUpperCase();
+    const justificativa = getMatch(/JUSTIFICATIVA:\s*([\s\S]*)$/i);
+
+    if(pregunta && a && b) {
+      let quizHtml = `<div style="margin-bottom:18px; font-weight:600; font-size:1.05rem; line-height:1.5;">${escapeHtml(pregunta)}</div>`;
+      quizHtml += `<div class="quiz-option" data-ans="A"><strong>A)</strong> ${escapeHtml(a)}</div>`;
+      quizHtml += `<div class="quiz-option" data-ans="B"><strong>B)</strong> ${escapeHtml(b)}</div>`;
+      if(c) quizHtml += `<div class="quiz-option" data-ans="C"><strong>C)</strong> ${escapeHtml(c)}</div>`;
+      if(d) quizHtml += `<div class="quiz-option" data-ans="D"><strong>D)</strong> ${escapeHtml(d)}</div>`;
+      quizHtml += `<div class="quiz-feedback" id="qFeedback"></div>`;
+
+      modalBody.innerHTML = quizHtml;
+
+      modalBody.querySelectorAll(".quiz-option").forEach(opt => {
+        opt.style.cursor = "pointer";
+        opt.addEventListener("click", function() {
+          if(modalBody.dataset.respondido === "true") return; 
+          modalBody.dataset.respondido = "true";
+
+          const escolha = this.dataset.ans;
+          const fb = el("qFeedback");
+          fb.classList.add("show");
+
+          if(escolha === correta) {
+            this.classList.add("correct");
+            fb.innerHTML = `<strong style="color:var(--stamp-green); font-size: 1.1rem;">✓ Resposta Correta!</strong><br><br><strong>Explicação:</strong> ${escapeHtml(justificativa || 'Excelente raciocínio!')}`;
+          } else {
+            this.classList.add("incorrect");
+            modalBody.querySelectorAll(".quiz-option").forEach(o => {
+              if(o.dataset.ans === correta) o.classList.add("correct");
+            });
+            fb.innerHTML = `<strong style="color:var(--pen-red); font-size: 1.1rem;">✕ Resposta Incorreta.</strong><br><br><strong>Gabarito Comentado:</strong> A alternativa correta é a <strong>${correta}</strong>.<br><br><strong>Por que essa é a certa?</strong> ${escapeHtml(justificativa || 'Fique atento aos conceitos da questão!')}`;
+          }
+        });
+      });
+      modalBody.dataset.respondido = "false";
+    } else {
+      modalBody.innerHTML = `<div style="white-space: pre-wrap;">${escapeHtml(texto)}</div>`;
+    }
+  }
+
+  // REGRAS RIGIDAS DE EXCLUSÃO COM SENHA
+  const actionArea = el("modalActions");
+  actionArea.innerHTML = "";
+  
+  if(usuarioLogado) {
+    // Só permite apagar se for ADM ou se o ID do professor logado bater com o criador original do item
+    if(usuarioLogado === "ADM" || item.criadorId === usuarioLogado) {
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn-danger";
+      delBtn.innerHTML = "🗑 Apagar este conteúdo";
+      delBtn.onclick = () => {
+        if(confirm(`Tem certeza que deseja excluir permanentemente o item "${item.titulo}"?`)) {
+          itens = itens.filter(i => i.id !== item.id);
+          salvarTudo();
+          el("modalBg").hidden = true;
+          render();
+        }
+      };
+      actionArea.appendChild(delBtn);
+    }
+  }
+
+  el("modalBg").hidden = false;
+}
+
+el("modalClose").addEventListener("click", ()=> el("modalBg").hidden = true);
+el("modalBg").addEventListener("click", (e)=>{ if(e.target.id==="modalBg") el("modalBg").hidden = true; });
+
+// SISTEMA DE LOGIN DE PROFESSOR / ADM
+el("btnProfessor").addEventListener("click", ()=>{
+  const painel = el("painelProfessor");
+  
+  // Se já estiver logado, apenas esconde/mostra o painel
+  if(usuarioLogado) {
+    painel.hidden = !painel.hidden;
+    el("btnProfessor").classList.toggle("active", !painel.hidden);
+    return;
+  }
+
+  // Se não estiver logado, pede credencial de acesso
+  const loginDigitado = prompt("Digite seu Usuário de Professor ou a Senha Master do ADM:");
+  
+  if(!loginDigitado) return; // Cancelou
+
+  // 1. Verifica se usou a senha Master direto
+  if(loginDigitado === SENHA_ADM) {
+    usuarioLogado = "ADM";
+    nomeExibicaoLogado = "Administrador Geral";
+    sucessoLogin();
+    return;
+  }
+
+  // 2. Verifica se é um usuário válido de professor da lista
+  const profId = loginDigitado.toLowerCase().trim();
+  if(PROFESSORES[profId]) {
+    const senhaDigitada = prompt(`Usuário "${profId}" encontrado.\nDigite a senha secreta do professor:`);
+    
+    if(senhaDigitada === PROFESSORES[profId].senha) {
+      usuarioLogado = profId;
+      nomeExibicaoLogado = PROFESSORES[profId].nome;
+      sucessoLogin();
+    } else {
+      alert("Erro: Senha incorreta para este professor.");
+    }
+  } else {
+    alert("Erro: Usuário ou Senha inválidos.");
+  }
+});
+
+function sucessoLogin() {
+  el("nomeProfLogado").innerText = nomeExibicaoLogado;
+  el("userBadge").innerText = `MODO: ${usuarioLogado.toUpperCase()}`;
+  el("userBadge").style.background = "var(--kraft)";
+  el("painelProfessor").hidden = false;
+  el("btnProfessor").classList.add("active");
+  render(); // Atualiza os botões de delete nos modais abertos
+}
+
+// Deslogar do painel
+el("btnSairProf").addEventListener("click", logoutProfessor);
+
+function logoutProfessor() {
+  usuarioLogado = null;
+  nomeExibicaoLogado = "";
+  el("userBadge").innerText = "MODO ALUNO";
+  el("userBadge").style.background = "var(--kraft)";
+  el("painelProfessor").hidden = true;
+  el("btnProfessor").classList.remove("active");
+  render();
+}
+
+// Ação de Salvar Guardando os dados do Criador
+el("btnSalvarManual").addEventListener("click", async ()=>{
+  const titulo = el("mTitulo").value.trim();
+  const conteudo = el("mConteudo").value.trim();
+  const status = el("statusManual");
+  
+  if(!titulo || !conteudo){
+    status.textContent = "Erro: Preencha o título e o conteúdo.";
+    status.className = "status error";
+    return;
+  }
+  
+  const novo = {
+    id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+    ano: el("mAno").value,
+    tipo: el("mTipo").value,
+    materia: el("mMateria").value,
+    titulo, 
+    conteudo,
+    autor: nomeExibicaoLogado, // Grava o nome real do professor dono
+    criadorId: usuarioLogado, // Grava o ID secreto para saber quem pode apagar
+    criadoEm: Date.now()
+  };
+  
+  itens.push(novo);
+  status.textContent = "Salvando...";
+  status.className = "status";
+  
+  const ok = salvarTudo();
+  if(ok){
+    status.textContent = "Salvo com sucesso!";
+    status.className = "status ok";
+    el("mTitulo").value = "";
+    el("mConteudo").value = "";
+    render();
+  }else{
+    itens.pop();
+    status.textContent = "Erro ao salvar os dados.";
+    status.className = "status error";
+  }
+});
+
+initSelectors();
+carregar();
+</script>
+</body>
+</html>
